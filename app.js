@@ -239,5 +239,29 @@
     persist();byId('admin-dialog').close();renderAdmin();notify('Demo listing saved.');
   });
   persist();
+
+  let accountPhoto='';
+  let photoVersion=0;
+  function accountTab(tab){
+    ['profile','activity','settings'].forEach(k=>byId('account-'+k).hidden=k!==tab);
+    document.querySelectorAll('[data-account-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.accountTab===tab);b.setAttribute('aria-pressed',String(b.dataset.accountTab===tab));});
+  }
+  function loadProfile(){
+    const p=state.profile||{};const f=byId('profile-form');
+    for(const k of ['firstName','lastName','email','location','bio'])f.elements.namedItem(k).value=p[k]||'';
+    accountPhoto=p.photo||'';byId('profile-avatar').src=accountPhoto||'./bird.svg';byId('profile-photo').value='';
+  }
+  document.querySelectorAll('[data-account-tab]').forEach(b=>b.addEventListener('click',()=>accountTab(b.dataset.accountTab)));
+  byId('nav-dashboard').addEventListener('click',()=>{loadProfile();accountTab('profile');});
+  byId('account-attend').addEventListener('click',showBrowse);
+  byId('account-host').addEventListener('click',openWizard);
+  byId('profile-photo').addEventListener('change',async e=>{
+    const file=e.target.files[0];const version=++photoVersion;if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000){notify('Choose a JPEG, PNG or WebP under 10 MB.');return;}
+    try{const bitmap=await createImageBitmap(file);const c=document.createElement('canvas');const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();if(version!==photoVersion)return;accountPhoto=c.toDataURL('image/webp',.85);byId('profile-avatar').src=accountPhoto;}catch(_){notify('Unable to read this image.');}
+  });
+  byId('remove-photo').addEventListener('click',()=>{photoVersion++;accountPhoto='';byId('profile-avatar').src='./bird.svg';byId('profile-photo').value='';});
+  byId('profile-form').addEventListener('submit',e=>{e.preventDefault();state.profile={...Object.fromEntries(new FormData(e.target)),photo:accountPhoto};try{localStorage.setItem(KEY,JSON.stringify(state));notify('Profile saved in this browser.');}catch(_){notify('Profile could not be saved. Browser storage may be full.');}});
+  byId('delete-account').addEventListener('click',()=>{if(!confirm('Delete your local demo profile and reset all local listings and requests? This cannot be undone.'))return;photoVersion++;try{localStorage.removeItem(KEY);}catch(_){notify('Unable to clear browser storage.');return;}state={listings:DEMO.map(x=>({...x})),requests:[],seed14:true};loadProfile();showBrowse();notify('Local demo account and activity cleared.');});
   renderListings();
 })();
