@@ -11,11 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
+<link rel="icon" type="image/svg+xml" href="./bird.svg">
+<style>.logo{display:inline-flex;align-items:center;gap:10px}.logo .brand-bird{width:42px;height:44px;object-fit:contain;flex:none}footer .logo .brand-bird{width:30px;height:32px}@media(max-width:560px){.logo .brand-bird{width:30px;height:32px}.logo{gap:6px}}</style>
 </head>
 <body>
   <div class="demo-strip">An interactive concept. Listings and prices are illustrative. No real invitations or payments.</div>
   <header class="site-header">
-    <a href="#" class="logo" id="logo" aria-label="Friend of the Bride home">friend of the bride<span>.</span></a>
+    <a href="#" class="logo" id="logo" aria-label="Friend of the Bride home"><img class="brand-bird" src="./bird.svg" alt="" aria-hidden="true"><span style="color:inherit">friend of the bride<span>.</span></span></a>
     <nav aria-label="Main navigation">
       <button type="button" class="nav-link" id="nav-explore">Explore weddings</button>
       <button type="button" class="nav-link" id="nav-host">List your wedding</button>
@@ -69,7 +71,7 @@
       <button type="button" class="back-link" data-back>← Back to weddings</button><div class="workspace-head"><h1>Your celebration, <em>your call.</em></h1><p>Review introductions and approve or decline requests in this browser-based demo.</p></div><div id="dashboard-content"></div>
     </section>
   <section id="admin-view" class="workspace" hidden><button type="button" class="back-link" data-back>← Back to weddings</button><div class="workspace-head"><h1>Manage <em>weddings.</em></h1><p>Administrator demo. Changes apply only in this browser; this is not an authenticated admin area.</p></div><div class="admin-toolbar"><input id="admin-search" placeholder="Search listings" aria-label="Search listings"><button class="primary-button" id="admin-add" type="button">Add wedding</button></div><div id="admin-list"></div></section></main>
-  <footer><a href="#" class="logo">friend of the bride<span>.</span></a><p>Life is better invited.</p><span>Prototype only. No real bookings or payments.</span></footer>
+  <footer><a href="#" class="logo"><img class="brand-bird" src="./bird.svg" alt="" aria-hidden="true"><span style="color:inherit">friend of the bride<span>.</span></span></a><p>Life is better invited.</p><span>Prototype only. No real bookings or payments.</span></footer>
   <dialog id="request-dialog" aria-labelledby="request-heading">
     <form id="request-form"><div class="dialog-top"><div><p class="dialog-caption">A new connection starts here</p><h2 id="request-heading">Request an invitation</h2></div><button type="button" class="icon-close" data-close-dialog aria-label="Close request form">×</button></div><p id="request-subtitle" class="request-subtitle"></p><div class="two-fields"><label>Your name<input name="name" required maxlength="80" autocomplete="name"></label><label>Your email<input name="email" type="email" required maxlength="120" autocomplete="email"></label></div><label>How many guests?<select id="request-seats" name="seats" required></select></label><label>Introduce yourself<textarea name="intro" required minlength="12" maxlength="1000" placeholder="Tell the couple a little about yourself and why you'd love to be there."></textarea></label><p id="request-total" class="request-total"></p><button class="primary-button full-width" type="submit">Send invitation request</button><p class="dialog-note">The host decides whether to accept. No payment is taken in this prototype.</p></form>
   </dialog>
