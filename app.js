@@ -160,10 +160,42 @@
     notify(r.status+' in this demo. No email was sent.');
   }
   function syncFilter() { document.querySelectorAll('[data-filter]').forEach(btn => btn.classList.toggle('active',btn.dataset.filter === filter)); }
+
+  let wizardStep=0;
+  const wizardForm=byId('host-form');
+  const wizardSteps=[...wizardForm.querySelectorAll('[data-step]')];
+  const field=name=>wizardForm.elements.namedItem(name);
+  function wizardValid(index){
+    for(const el of wizardSteps[index].querySelectorAll('input,select,textarea')){
+      if(el.required && !el.value.trim()){el.setCustomValidity('Please complete this field.');el.reportValidity();el.setCustomValidity('');return false;}
+      if(!el.reportValidity())return false;
+    }
+    if(index===2 && field('description').value.trim().length<20){notify('Please write at least 20 characters about your wedding.');return false;}
+    return true;
+  }
+  function renderWizard(){
+    wizardSteps.forEach((el,i)=>el.hidden=i!==wizardStep);
+    byId('wizard-counter').textContent='Step '+(wizardStep+1)+' of '+wizardSteps.length;
+    byId('wizard-progress-fill').style.width=((wizardStep+1)/wizardSteps.length*100)+'%';
+    byId('wizard-back').textContent=wizardStep===0?'Exit':'Back';
+    byId('wizard-next').hidden=wizardStep===4;
+    byId('wizard-publish').hidden=wizardStep!==4;
+    byId('wizard-estimate').textContent=money(Number(field('seats').value)*Number(field('price').value));
+    if(wizardStep===4){
+      byId('wizard-review').innerHTML='<h2>'+esc(field('title').value)+'</h2><p>'+esc(field('location').value)+' · '+esc(humanDate(field('date').value))+'</p><p>'+esc(field('style').value)+' wedding</p><p>'+esc(field('description').value)+'</p><p><strong>'+esc(field('seats').value)+' seats · '+money(field('price').value)+' per guest</strong></p>';
+    }
+  }
+  function openWizard(){view('host');renderWizard();}
+  byId('wizard-next').addEventListener('click',()=>{if(wizardValid(wizardStep)){wizardStep=Math.min(4,wizardStep+1);renderWizard();window.scrollTo(0,0);}});
+  byId('wizard-back').addEventListener('click',()=>{if(wizardStep===0){showBrowse();return;}wizardStep--;renderWizard();window.scrollTo(0,0);});
+  wizardForm.addEventListener('input',()=>{byId('wizard-estimate').textContent=money(Number(field('seats').value)*Number(field('price').value));});
+  field('photo').addEventListener('change',()=>{const img=byId('wizard-photo');const url=safePhoto(field('photo').value);img.hidden=!url;if(url)img.src=url;});
+  byId('wizard-photo').addEventListener('error',()=>{byId('wizard-photo').hidden=true;notify('Photo could not load. Check the image URL.');});
+
   byId('logo').addEventListener('click',e => { e.preventDefault(); showBrowse(); });
   byId('nav-explore').addEventListener('click',showBrowse);
-  byId('nav-host').addEventListener('click',() => view('host'));
-  byId('banner-host').addEventListener('click',() => view('host'));
+  byId('nav-host').addEventListener('click',() => openWizard());
+  byId('banner-host').addEventListener('click',() => openWizard());
   byId('nav-dashboard').addEventListener('click',dashboard);
   document.querySelectorAll('[data-back]').forEach(x => x.addEventListener('click',showBrowse));
   document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click',() => { filter=btn.dataset.filter; syncFilter(); renderListings(); }));
@@ -174,6 +206,6 @@
   byId('request-form').addEventListener('submit',submitRequest);
   byId('request-seats').addEventListener('change',updateRequestTotal);
   document.querySelector('[data-close-dialog]').addEventListener('click',()=>byId('request-dialog').close());
-  byId('host-form').addEventListener('submit',submitHost);
+  byId('host-form').addEventListener('submit',e=>{e.preventDefault();if(wizardStep!==4)return;for(let i=0;i<4;i++){wizardStep=i;renderWizard();if(!wizardValid(i))return;}wizardStep=4;renderWizard();submitHost(e);if(byId('host-view').hidden){wizardStep=0;byId('wizard-photo').hidden=true;renderWizard();}});
   renderListings();
 })();
