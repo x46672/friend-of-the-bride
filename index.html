@@ -19,7 +19,7 @@
     <nav aria-label="Main navigation">
       <button type="button" class="nav-link" id="nav-explore">Explore weddings</button>
       <button type="button" class="nav-link" id="nav-host">List your wedding</button>
-      <button type="button" class="avatar-button" id="nav-dashboard" aria-label="Open host dashboard"><span>Host dashboard</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <button type="button" class="nav-link" id="nav-admin">Admin demo</button><button type="button" class="avatar-button" id="nav-dashboard" aria-label="Open host dashboard"><span>Host dashboard</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     </nav>
   </header>
   <main>
@@ -68,11 +68,11 @@
 <section id="dashboard-view" class="workspace" hidden aria-label="Host dashboard">
       <button type="button" class="back-link" data-back>← Back to weddings</button><div class="workspace-head"><h1>Your celebration, <em>your call.</em></h1><p>Review introductions and approve or decline requests in this browser-based demo.</p></div><div id="dashboard-content"></div>
     </section>
-  </main>
+  <section id="admin-view" class="workspace" hidden><button type="button" class="back-link" data-back>← Back to weddings</button><div class="workspace-head"><h1>Manage <em>weddings.</em></h1><p>Administrator demo. Changes apply only in this browser; this is not an authenticated admin area.</p></div><div class="admin-toolbar"><input id="admin-search" placeholder="Search listings" aria-label="Search listings"><button class="primary-button" id="admin-add" type="button">Add wedding</button></div><div id="admin-list"></div></section></main>
   <footer><a href="#" class="logo">friend of the bride<span>.</span></a><p>Life is better invited.</p><span>Prototype only. No real bookings or payments.</span></footer>
   <dialog id="request-dialog" aria-labelledby="request-heading">
     <form id="request-form"><div class="dialog-top"><div><p class="dialog-caption">A new connection starts here</p><h2 id="request-heading">Request an invitation</h2></div><button type="button" class="icon-close" data-close-dialog aria-label="Close request form">×</button></div><p id="request-subtitle" class="request-subtitle"></p><div class="two-fields"><label>Your name<input name="name" required maxlength="80" autocomplete="name"></label><label>Your email<input name="email" type="email" required maxlength="120" autocomplete="email"></label></div><label>How many guests?<select id="request-seats" name="seats" required></select></label><label>Introduce yourself<textarea name="intro" required minlength="12" maxlength="1000" placeholder="Tell the couple a little about yourself and why you'd love to be there."></textarea></label><p id="request-total" class="request-total"></p><button class="primary-button full-width" type="submit">Send invitation request</button><p class="dialog-note">The host decides whether to accept. No payment is taken in this prototype.</p></form>
   </dialog>
-  <div role="status" id="toast" class="toast" aria-live="polite"></div>
+  <dialog id="admin-dialog"><form id="admin-form"><h2 id="admin-heading">Edit wedding</h2><label>Title<input name="title" required maxlength="90"></label><label>Location<input name="location" required maxlength="90"></label><div class="two-fields"><label>Date<input name="date" type="date" required></label><label>Style<select name="style"><option>Garden</option><option>Vineyard</option><option>City</option><option>Cultural</option><option>Estate</option></select></label></div><label>Description<textarea name="description" required minlength="20"></textarea></label><div class="two-fields"><label>Price ($)<input name="price" type="number" min="0" max="10000" required></label><label>Available seats<input name="seats" type="number" min="0" max="100" required></label></div><label>Photo URL<input name="photo" type="url"></label><div class="wizard-actions"><button type="button" class="outline-button" id="admin-cancel">Cancel</button><button class="primary-button" type="submit">Save listing</button></div></form></dialog><div role="status" id="toast" class="toast" aria-live="polite"></div>
 </body>
 </html>
