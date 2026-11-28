@@ -11,6 +11,7 @@
     {id:'demo-7',title:'A countryside celebration',location:'Woodstock, Vermont',date:'2027-10-02',style:'Estate',price:200,seats:6,description:'An autumn celebration at a countryside estate with sweeping views, seasonal dinner, and dancing.',photo:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1100&q=85'},
     {id:'demo-8',title:'Under the Tuscan sky',location:'Florence, Italy',date:'2027-09-18',style:'Vineyard',price:295,seats:2,description:'A destination celebration with olive groves, wonderful wine, and a long dinner under the Italian stars.',photo:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1100&q=85'}
   ];
+  DEMO.push(...[{"id":"demo-9","title":"A lakeside evening","location":"Lake George, New York","date":"2027-06-26","style":"Estate","price":160,"seats":4,"description":"A lakeside dinner and dancing with a relaxed summer atmosphere.","photo":"https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1100&q=85"},{"id":"demo-10","title":"A coastal garden celebration","location":"Cape May, New Jersey","date":"2027-07-10","style":"Garden","price":135,"seats":6,"description":"A garden ceremony followed by seasonal food and music near the coast.","photo":"https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1100&q=85"},{"id":"demo-11","title":"A night in the city","location":"Boston, Massachusetts","date":"2027-08-07","style":"City","price":185,"seats":4,"description":"A contemporary city celebration with dinner, toasts and a lively dance floor.","photo":"https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1100&q=85"},{"id":"demo-12","title":"Among the vines","location":"Finger Lakes, New York","date":"2027-08-21","style":"Vineyard","price":150,"seats":5,"description":"A vineyard reception with local wines, sunset views and a shared dinner.","photo":"https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=1100&q=85"},{"id":"demo-13","title":"An autumn celebration","location":"Berkshires, Massachusetts","date":"2027-10-09","style":"Estate","price":195,"seats":6,"description":"A cozy country estate celebration with autumn flowers and candlelit tables.","photo":"https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1100&q=85"},{"id":"demo-14","title":"A joyful evening of traditions","location":"Philadelphia, Pennsylvania","date":"2027-09-25","style":"Cultural","price":125,"seats":8,"description":"A festive evening of family traditions, shared dishes and music.","photo":"https://images.unsplash.com/photo-1519741497674-611481863552?w=1100&q=85"}]);
   const byId = id => document.getElementById(id);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => '$' + Number(value || 0).toLocaleString('en-US');
@@ -31,9 +32,9 @@
   function initialState() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY));
-      if (saved && Array.isArray(saved.listings) && Array.isArray(saved.requests)) return saved;
+      if (saved && Array.isArray(saved.listings) && Array.isArray(saved.requests)) { if(!saved.seed14){saved.listings.push(...DEMO.slice(8).filter(x=>!saved.listings.some(y=>y.id===x.id)));saved.seed14=true;} return saved; }
     } catch (_) {}
-    return {listings:DEMO.map(x => ({...x})),requests:[]};
+    return {listings:DEMO.map(x => ({...x})),requests:[],seed14:true};
   }
   let state = initialState();
   let filter = 'All';
@@ -52,7 +53,7 @@
     toastTimer = setTimeout(() => box.classList.remove('visible'),4300);
   }
   function view(name) {
-    ['browse','detail','host','dashboard'].forEach(x => byId(x+'-view').hidden = x !== name);
+    ['browse','detail','host','dashboard','admin'].forEach(x => byId(x+'-view').hidden = x !== name);
     window.scrollTo({top:0,behavior:'instant'});
   }
   function showBrowse() { currentId = null; view('browse'); renderListings(); }
@@ -66,7 +67,7 @@
     const guests = Number(byId('search-guests').value) || 1;
     const visible = state.listings.filter(x => {
       const matchesText = (x.title+' '+x.location+' '+x.description).toLowerCase().includes(q);
-      return matchesText && (!month || x.date.slice(0,7) === month) && Number(x.seats)>=guests && (filter==='All' || x.style===filter);
+      return !x.delisted && matchesText && (!month || x.date.slice(0,7) === month) && Number(x.seats)>=guests && (filter==='All' || x.style===filter);
     });
     byId('results-count').textContent = visible.length+' '+(visible.length===1?'celebration':'celebrations');
     byId('empty-state').hidden = visible.length > 0;
@@ -87,7 +88,7 @@
   }
   function openRequest(id) {
     const l = state.listings.find(x => x.id === id);
-    if (!l || l.seats <= 0) { notify('This celebration has no seats available.'); return; }
+    if (!l || l.delisted || l.seats <= 0) { notify('This celebration has no seats available.'); return; }
     requestId = id;
     byId('request-form').reset();
     byId('request-heading').textContent = 'Request an invitation';
@@ -105,7 +106,7 @@
   function submitRequest(event) {
     event.preventDefault();
     const l = state.listings.find(x => x.id === requestId);
-    if (!l) return;
+    if (!l || l.delisted) return;
     const form = new FormData(event.target);
     const seats = Number(form.get('seats'));
     if (!Number.isInteger(seats) || seats < 1 || seats > l.seats) { notify('Not enough seats are available. Please choose fewer guests.'); return; }
@@ -207,5 +208,36 @@
   byId('request-seats').addEventListener('change',updateRequestTotal);
   document.querySelector('[data-close-dialog]').addEventListener('click',()=>byId('request-dialog').close());
   byId('host-form').addEventListener('submit',e=>{e.preventDefault();if(wizardStep!==4)return;for(let i=0;i<4;i++){wizardStep=i;renderWizard();if(!wizardValid(i))return;}wizardStep=4;renderWizard();submitHost(e);if(byId('host-view').hidden){wizardStep=0;byId('wizard-photo').hidden=true;renderWizard();}});
+
+  let adminId=null;
+  function renderAdmin(){
+    const q=byId('admin-search').value.toLowerCase();
+    byId('admin-list').innerHTML=state.listings.filter(x=>(x.title+' '+x.location).toLowerCase().includes(q)).map(x=>'<article class="admin-row"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.location)+' · '+money(x.price)+' · '+esc(x.seats)+' seats · '+(x.delisted?'Delisted':'Published')+'</p></div><div class="admin-actions"><button class="outline-button" data-admin="edit" data-id="'+esc(x.id)+'">Edit</button><button class="outline-button" data-admin="toggle" data-id="'+esc(x.id)+'">'+(x.delisted?'Relist':'Delist')+'</button><button class="outline-button" data-admin="delete" data-id="'+esc(x.id)+'">Delete</button></div></article>').join('')||'<p>No matching listings.</p>';
+  }
+  function editAdmin(id){
+    adminId=id;const x=state.listings.find(y=>y.id===id);const f=byId('admin-form');f.reset();
+    byId('admin-heading').textContent=x?'Edit wedding':'Add wedding';
+    for(const k of ['title','location','date','style','description','price','seats','photo'])if(x)f.elements.namedItem(k).value=x[k]??'';
+    byId('admin-dialog').showModal();
+  }
+  byId('nav-admin').addEventListener('click',()=>{view('admin');renderAdmin();});
+  byId('admin-search').addEventListener('input',renderAdmin);
+  byId('admin-add').addEventListener('click',()=>editAdmin(null));
+  byId('admin-cancel').addEventListener('click',()=>byId('admin-dialog').close());
+  byId('admin-list').addEventListener('click',e=>{
+    const b=e.target.closest('[data-admin]');if(!b)return;const x=state.listings.find(y=>y.id===b.dataset.id);if(!x)return;
+    if(b.dataset.admin==='edit'){editAdmin(x.id);return;}
+    if(b.dataset.admin==='toggle')x.delisted=!x.delisted;
+    if(b.dataset.admin==='delete'){if(!confirm('Delete this demo listing and its associated requests?'))return;state.listings=state.listings.filter(y=>y.id!==x.id);state.requests=state.requests.filter(y=>y.listingId!==x.id);}
+    persist();renderAdmin();
+  });
+  byId('admin-form').addEventListener('submit',e=>{
+    e.preventDefault();const f=new FormData(e.target);const x=state.listings.find(y=>y.id===adminId);
+    const data=Object.fromEntries(f.entries());data.price=Number(data.price);data.seats=Number(data.seats);data.photo=safePhoto(data.photo)||DEMO[0].photo;
+    if(!data.title.trim()||!data.location.trim()||data.description.trim().length<20)return;
+    if(x)Object.assign(x,data);else state.listings.unshift({...data,id:'admin-'+Date.now()});
+    persist();byId('admin-dialog').close();renderAdmin();notify('Demo listing saved.');
+  });
+  persist();
   renderListings();
 })();
