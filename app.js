@@ -1,0 +1,179 @@
+'use strict';
+(function () {
+  const KEY = 'friend-of-the-bride-v1';
+  const DEMO = [
+    {id:'demo-1',title:'A Hudson Valley romance',location:'Hudson Valley, New York',date:'2027-06-12',style:'Garden',price:175,seats:6,description:'An intimate garden ceremony followed by a candlelit dinner, live music, and dancing under the stars.',photo:'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1100&q=85'},
+    {id:'demo-2',title:'A weekend in Newport',location:'Newport, Rhode Island',date:'2027-06-19',style:'Estate',price:225,seats:4,description:'Classic coastal elegance, champagne on the lawn, and a black-tie reception with an unforgettable dance floor.',photo:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1100&q=85'},
+    {id:'demo-3',title:'A celebration of color',location:'Jersey City, New Jersey',date:'2027-07-17',style:'Cultural',price:145,seats:8,description:'Join us for a colorful celebration filled with beautiful traditions, extraordinary food, and joyful music.',photo:'https://images.unsplash.com/photo-1465495976277-4387d4b0e4a6?w=1100&q=85'},
+    {id:'demo-4',title:'Vows in the vineyard',location:'Napa Valley, California',date:'2027-08-14',style:'Vineyard',price:250,seats:4,description:'A relaxed wine-country celebration with sunset views, a long-table dinner, and dancing among the vines.',photo:'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=1100&q=85'},
+    {id:'demo-5',title:'The city, after dark',location:'Brooklyn, New York',date:'2027-09-04',style:'City',price:190,seats:5,description:'An urban rooftop ceremony, cocktails as the skyline lights up, and a night full of music.',photo:'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1100&q=85'},
+    {id:'demo-6',title:'A summer garden party',location:'Charleston, South Carolina',date:'2027-07-24',style:'Garden',price:165,seats:3,description:'Garden florals, Southern hospitality, and the kind of evening where strangers become friends.',photo:'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1100&q=85'},
+    {id:'demo-7',title:'A countryside celebration',location:'Woodstock, Vermont',date:'2027-10-02',style:'Estate',price:200,seats:6,description:'An autumn celebration at a countryside estate with sweeping views, seasonal dinner, and dancing.',photo:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1100&q=85'},
+    {id:'demo-8',title:'Under the Tuscan sky',location:'Florence, Italy',date:'2027-09-18',style:'Vineyard',price:295,seats:2,description:'A destination celebration with olive groves, wonderful wine, and a long dinner under the Italian stars.',photo:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1100&q=85'}
+  ];
+  const byId = id => document.getElementById(id);
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = value => '$' + Number(value || 0).toLocaleString('en-US');
+  const humanDate = value => {
+    const d = new Date(String(value) + 'T12:00:00');
+    return Number.isNaN(d.valueOf()) ? String(value) : d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  };
+  const shortDate = value => {
+    const d = new Date(String(value) + 'T12:00:00');
+    return Number.isNaN(d.valueOf()) ? String(value) : d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  };
+  const safePhoto = url => {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+    } catch (_) { return ''; }
+  };
+  function initialState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && Array.isArray(saved.listings) && Array.isArray(saved.requests)) return saved;
+    } catch (_) {}
+    return {listings:DEMO.map(x => ({...x})),requests:[]};
+  }
+  let state = initialState();
+  let filter = 'All';
+  let currentId = null;
+  let requestId = null;
+  let toastTimer;
+  const persist = () => {
+    try { localStorage.setItem(KEY,JSON.stringify(state)); }
+    catch (_) { notify('Your browser could not save changes. Check storage settings.'); }
+  };
+  function notify(message) {
+    const box = byId('toast');
+    box.textContent = message;
+    box.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove('visible'),4300);
+  }
+  function view(name) {
+    ['browse','detail','host','dashboard'].forEach(x => byId(x+'-view').hidden = x !== name);
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function showBrowse() { currentId = null; view('browse'); renderListings(); }
+  function photo(url,alt,cls) {
+    const src = safePhoto(url) || safePhoto(DEMO[0].photo);
+    return '<img class="'+(cls||'')+'" src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
+  }
+  function renderListings() {
+    const q = byId('search-location').value.trim().toLowerCase();
+    const month = byId('search-month').value;
+    const guests = Number(byId('search-guests').value) || 1;
+    const visible = state.listings.filter(x => {
+      const matchesText = (x.title+' '+x.location+' '+x.description).toLowerCase().includes(q);
+      return matchesText && (!month || x.date.slice(0,7) === month) && Number(x.seats)>=guests && (filter==='All' || x.style===filter);
+    });
+    byId('results-count').textContent = visible.length+' '+(visible.length===1?'celebration':'celebrations');
+    byId('empty-state').hidden = visible.length > 0;
+    byId('listing-grid').innerHTML = visible.map(x => '<article class="listing"><button type="button" class="listing-thumb" data-open="'+esc(x.id)+'" aria-label="View '+esc(x.title)+'">'+photo(x.photo,'Illustrative wedding celebration at '+x.location)+'<span class="pill">'+esc(x.seats)+' seats available</span></button><div class="listing-info"><div class="topline"><h3><button type="button" class="listing-title-button" data-open="'+esc(x.id)+'">'+esc(x.title)+'</button></h3><span class="rate">'+money(x.price)+' <small>/ guest</small></span></div><p>'+esc(x.location)+'</p><p>'+shortDate(x.date)+' · '+esc(x.style)+' wedding</p></div></article>').join('');
+    byId('listing-grid').querySelectorAll('[data-open]').forEach(el => el.addEventListener('click',() => openDetail(el.dataset.open)));
+  }
+  function openDetail(id) {
+    const l = state.listings.find(x => x.id === id);
+    if (!l) { showBrowse(); return; }
+    currentId = id;
+    const photos = [l.photo,DEMO[1].photo,DEMO[2].photo,DEMO[4].photo];
+    const opts = Array.from({length:Math.min(Number(l.seats),20)},(_,i) => '<option value="'+(i+1)+'">'+(i+1)+' '+(i===0?'guest':'guests')+'</option>').join('');
+    byId('detail-view').innerHTML = '<button type="button" class="back-link" id="detail-back">← Back to weddings</button><div class="detail-heading"><h1>'+esc(l.title)+'</h1><p>'+esc(l.location)+' · '+humanDate(l.date)+' · '+esc(l.style)+' wedding</p></div><div class="photo-grid">'+photo(photos[0],'Wedding atmosphere','main-photo')+photo(photos[1],'Illustrative wedding photography')+photo(photos[2],'Illustrative wedding photography')+photo(photos[3],'Illustrative wedding photography','last-photo')+'</div><div class="detail-columns"><div class="detail-main"><section><h2>Celebrate with the couple</h2><p>'+esc(l.description)+'</p><p>Introduce yourself in your invitation request. The couple makes the final decision on who will attend.</p><div class="detail-facts"><span>'+esc(l.style)+' celebration</span><span>'+esc(l.seats)+' available seats</span></div></section><section><h2>What to expect</h2><p>This sample itinerary is for demonstration. Confirm details directly with the host before making arrangements.</p><div class="itinerary"><strong>4:00 PM</strong><span>Arrival and welcome</span><strong>5:00 PM</strong><span>Ceremony and celebration</span><strong>6:30 PM</strong><span>Dinner and toasts</span><strong>8:00 PM</strong><span>Music and dancing</span></div></section><section><h2>Good to know</h2><p><strong>Dress code:</strong> To be confirmed by the couple.</p><p><strong>Food and drink:</strong> Ask your host about the menu and allergies.</p><p><strong>Location:</strong> '+esc(l.location)+'. An exact venue would be provided privately by the host.</p></section></div><aside class="booking-card"><div class="price">'+money(l.price)+' <small>per guest</small></div><p class="date">'+humanDate(l.date)+'</p><label>Guests<select id="detail-seats" aria-label="Number of seats requested">'+opts+'</select></label><div class="booking-row"><span>Seat subtotal</span><strong id="detail-total">'+money(l.price)+'</strong></div><p class="availability">'+esc(l.seats)+' seats currently available</p><button class="primary-button" id="detail-request" type="button"'+(Number(l.seats)<1?' disabled':'')+'>Request invitation</button><p class="booking-note">Couple approval required. No payment taken in this demo.</p></aside></div>';
+    byId('detail-back').addEventListener('click',showBrowse);
+    byId('detail-seats').addEventListener('change',e => { byId('detail-total').textContent = money(l.price * Number(e.target.value)); });
+    byId('detail-request').addEventListener('click',() => openRequest(id));
+    view('detail');
+  }
+  function openRequest(id) {
+    const l = state.listings.find(x => x.id === id);
+    if (!l || l.seats <= 0) { notify('This celebration has no seats available.'); return; }
+    requestId = id;
+    byId('request-form').reset();
+    byId('request-heading').textContent = 'Request an invitation';
+    byId('request-subtitle').textContent = l.title+' · '+humanDate(l.date);
+    byId('request-seats').innerHTML = Array.from({length:Math.min(l.seats,20)},(_,i) => '<option value="'+(i+1)+'">'+(i+1)+' '+(i===0?'guest':'guests')+'</option>').join('');
+    byId('request-seats').value = byId('detail-seats')?.value || '1';
+    updateRequestTotal();
+    byId('request-dialog').showModal();
+  }
+  function updateRequestTotal() {
+    const l = state.listings.find(x => x.id === requestId);
+    if (!l) return;
+    byId('request-total').textContent = 'Proposed seat subtotal: '+money(l.price * Number(byId('request-seats').value||1));
+  }
+  function submitRequest(event) {
+    event.preventDefault();
+    const l = state.listings.find(x => x.id === requestId);
+    if (!l) return;
+    const form = new FormData(event.target);
+    const seats = Number(form.get('seats'));
+    if (!Number.isInteger(seats) || seats < 1 || seats > l.seats) { notify('Not enough seats are available. Please choose fewer guests.'); return; }
+    state.requests.push({id:'request-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),listingId:l.id,name:String(form.get('name')).trim(),email:String(form.get('email')).trim(),intro:String(form.get('intro')).trim(),seats,status:'Pending'});
+    persist();
+    byId('request-dialog').close();
+    notify('Request sent in this demo. Open Host dashboard to review it.');
+  }
+  function submitHost(event) {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const seats = Number(form.get('seats'));
+    const price = Number(form.get('price'));
+    const description = String(form.get('description')).trim();
+    if (!Number.isInteger(seats) || seats < 1 || seats > 100 || !Number.isFinite(price) || price < 0 || price > 10000 || description.length < 20) { notify('Please enter valid wedding details and try again.'); return; }
+    state.listings.unshift({id:'listing-'+Date.now(),title:String(form.get('title')).trim().slice(0,90),location:String(form.get('location')).trim().slice(0,90),date:String(form.get('date')),style:String(form.get('style')),price,seats,description,photo:safePhoto(String(form.get('photo'))) || DEMO[0].photo});
+    persist();
+    event.target.reset();
+    byId('search-location').value = '';
+    byId('search-month').value = '';
+    byId('search-guests').value = '1';
+    filter = 'All';
+    syncFilter();
+    showBrowse();
+    notify('Demo listing published in this browser.');
+  }
+  function dashboard() {
+    const root = byId('dashboard-content');
+    if (!state.requests.length) {
+      root.innerHTML = '<div class="dashboard-empty"><h2>No invitation requests yet</h2><p>Explore a sample wedding and send a request to see how approvals work.</p><button type="button" class="outline-button" id="dashboard-explore">Explore weddings</button></div>';
+      byId('dashboard-explore').addEventListener('click',showBrowse);
+    } else {
+      root.innerHTML = state.requests.map(r => {
+        const l = state.listings.find(x => x.id === r.listingId);
+        return '<article class="request-item"><div class="request-top"><h3>'+esc(r.name)+' <span class="status '+esc(r.status)+'">'+esc(r.status)+'</span></h3><strong>'+esc(r.seats)+' '+(r.seats===1?'seat':'seats')+'</strong></div><p><strong>'+esc(l?.title||'Unknown wedding')+'</strong> · '+esc(r.email)+'</p><p>'+esc(r.intro)+'</p>'+(r.status==='Pending'?'<div class="request-actions"><button class="primary-button" type="button" data-decision="accept" data-request="'+esc(r.id)+'">Accept request</button><button class="outline-button" type="button" data-decision="decline" data-request="'+esc(r.id)+'">Decline</button></div>':'')+'</article>';
+      }).join('');
+      root.querySelectorAll('[data-decision]').forEach(btn => btn.addEventListener('click',() => decide(btn.dataset.request,btn.dataset.decision)));
+    }
+    view('dashboard');
+  }
+  function decide(id, action) {
+    const r = state.requests.find(x => x.id === id);
+    if (!r || r.status !== 'Pending') return;
+    const l = state.listings.find(x => x.id === r.listingId);
+    if (action === 'accept') {
+      if (!l || l.seats < r.seats) { notify('Not enough seats remain. Decline or adjust availability.'); return; }
+      l.seats -= r.seats;
+      r.status = 'Accepted';
+    } else { r.status = 'Declined'; }
+    persist();
+    dashboard();
+    notify(r.status+' in this demo. No email was sent.');
+  }
+  function syncFilter() { document.querySelectorAll('[data-filter]').forEach(btn => btn.classList.toggle('active',btn.dataset.filter === filter)); }
+  byId('logo').addEventListener('click',e => { e.preventDefault(); showBrowse(); });
+  byId('nav-explore').addEventListener('click',showBrowse);
+  byId('nav-host').addEventListener('click',() => view('host'));
+  byId('banner-host').addEventListener('click',() => view('host'));
+  byId('nav-dashboard').addEventListener('click',dashboard);
+  document.querySelectorAll('[data-back]').forEach(x => x.addEventListener('click',showBrowse));
+  document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click',() => { filter=btn.dataset.filter; syncFilter(); renderListings(); }));
+  byId('search-form').addEventListener('submit',e => { e.preventDefault(); renderListings(); byId('discover').scrollIntoView({behavior:'smooth'}); });
+  byId('clear-filters').addEventListener('click',() => {
+    byId('search-location').value='';byId('search-month').value='';byId('search-guests').value='1';filter='All';syncFilter();renderListings();
+  });
+  byId('request-form').addEventListener('submit',submitRequest);
+  byId('request-seats').addEventListener('change',updateRequestTotal);
+  document.querySelector('[data-close-dialog]').addEventListener('click',()=>byId('request-dialog').close());
+  byId('host-form').addEventListener('submit',submitHost);
+  renderListings();
+})();
