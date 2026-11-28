@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Discover celebrations, meet new people, and request an invitation to a wedding.">
+  <title>Friend of the Bride | Life is better invited</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="demo-strip">An interactive concept. Listings and prices are illustrative. No real invitations or payments.</div>
+  <header class="site-header">
+    <a href="#" class="logo" id="logo" aria-label="Friend of the Bride home">friend of the bride<span>.</span></a>
+    <nav aria-label="Main navigation">
+      <button type="button" class="nav-link" id="nav-explore">Explore weddings</button>
+      <button type="button" class="nav-link" id="nav-host">List your wedding</button>
+      <button type="button" class="avatar-button" id="nav-dashboard" aria-label="Open host dashboard"><span>Host dashboard</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <div id="browse-view">
+      <section class="intro-wrap">
+        <h1>Life is better <em>invited.</em></h1>
+        <p>Beautiful celebrations. New connections. Unforgettable nights.</p>
+        <form class="search-bar" id="search-form" aria-label="Search weddings">
+          <label><span>Where</span><input id="search-location" name="location" placeholder="Search destinations" autocomplete="off"></label>
+          <label><span>When</span><input id="search-month" name="month" type="month" aria-label="Wedding month"></label>
+          <label><span>Guests</span><select id="search-guests" name="guests" aria-label="Number of guests"><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option></select></label>
+          <button type="submit" class="search-button" aria-label="Search weddings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m15.4 15.4 4.4 4.4"/></svg><span>Search</span></button>
+        </form>
+      </section>
+      <section class="discover" id="discover">
+        <div class="filters" id="style-filters" aria-label="Filter by wedding style">
+          <button data-filter="All" class="filter active" type="button">All weddings</button>
+          <button data-filter="Garden" class="filter" type="button">Garden parties</button>
+          <button data-filter="Vineyard" class="filter" type="button">Vineyards</button>
+          <button data-filter="City" class="filter" type="button">City celebrations</button>
+          <button data-filter="Cultural" class="filter" type="button">Cultural weddings</button>
+          <button data-filter="Estate" class="filter" type="button">Country estates</button>
+        </div>
+        <div class="section-heading"><div><h2>Find your next celebration</h2><p>Request a seat at a wedding you'll always remember.</p></div><span id="results-count" class="result-count"></span></div>
+        <div class="listing-grid" id="listing-grid"></div>
+        <div class="empty-state" id="empty-state" hidden><h3>No celebrations found</h3><p>Try a different location, month, or wedding style.</p><button class="outline-button" id="clear-filters" type="button">Clear filters</button></div>
+      </section>
+      <section class="host-banner" id="become-host">
+        <div><h2>More love.<br><em>More room.</em></h2><p>Have a few extra seats at your wedding? Meet prospective guests, read their introductions, and choose who gets invited.</p><button type="button" class="primary-button" id="banner-host">List your wedding <span aria-hidden="true">→</span></button></div>
+        <div class="host-banner-note"><span class="asterisk">✳</span><p>Your wedding. Your guest list. Your rules.</p><small>Every invitation is approved by the couple.</small></div>
+      </section>
+      <section class="how-section"><h2>It starts with an invitation.</h2><div class="how-grid"><div><span class="step-count">01</span><h3>Find a celebration</h3><p>Discover weddings by place, date, and style.</p></div><div><span class="step-count">02</span><h3>Introduce yourself</h3><p>Let the couple know why you'd love to join.</p></div><div><span class="step-count">03</span><h3>Get invited</h3><p>The couple reviews requests and chooses their guests.</p></div></div></section>
+    </div>
+    <section id="detail-view" class="detail-view" hidden aria-label="Wedding details"></section>
+    <section id="host-view" class="workspace" hidden aria-label="List your wedding">
+      <button type="button" class="back-link" data-back>← Back to weddings</button>
+      <div class="workspace-head"><h1>Host something <em>beautiful.</em></h1><p>Share your celebration and decide who joins. This creates a listing in your browser only.</p></div>
+      <form id="host-form" class="host-form">
+        <div class="form-section"><h2>The celebration</h2><div class="two-fields"><label>Wedding title<input name="title" required maxlength="90" placeholder="A midsummer garden celebration"></label><label>City or region<input name="location" required maxlength="90" placeholder="Hudson Valley, New York"></label></div><div class="two-fields"><label>Wedding date<input name="date" type="date" required></label><label>Wedding style<select name="style"><option>Garden</option><option>Vineyard</option><option>City</option><option>Cultural</option><option>Estate</option></select></label></div></div>
+        <div class="form-section"><h2>The invitation</h2><label>Describe the experience<textarea name="description" required minlength="20" maxlength="600" placeholder="Tell prospective guests about the day, the atmosphere, and what makes your celebration special."></textarea></label><div class="two-fields"><label>Seats available<input name="seats" type="number" min="1" max="100" value="4" required></label><label>Proposed price per guest ($)<input name="price" type="number" min="0" max="10000" value="150" required></label></div><label>Photo URL (optional)<input type="url" name="photo" placeholder="https://example.com/wedding.jpg"></label><p class="helper">Use a photo you have permission to publish. Photos added here are displayed from their original URL.</p></div>
+        <div class="form-actions"><button class="primary-button" type="submit">Publish demo listing</button><span>No real booking or payment is created.</span></div>
+      </form>
+    </section>
+    <section id="dashboard-view" class="workspace" hidden aria-label="Host dashboard">
+      <button type="button" class="back-link" data-back>← Back to weddings</button><div class="workspace-head"><h1>Your celebration, <em>your call.</em></h1><p>Review introductions and approve or decline requests in this browser-based demo.</p></div><div id="dashboard-content"></div>
+    </section>
+  </main>
+  <footer><a href="#" class="logo">friend of the bride<span>.</span></a><p>Life is better invited.</p><span>Prototype only. No real bookings or payments.</span></footer>
+  <dialog id="request-dialog" aria-labelledby="request-heading">
+    <form id="request-form"><div class="dialog-top"><div><p class="dialog-caption">A new connection starts here</p><h2 id="request-heading">Request an invitation</h2></div><button type="button" class="icon-close" data-close-dialog aria-label="Close request form">×</button></div><p id="request-subtitle" class="request-subtitle"></p><div class="two-fields"><label>Your name<input name="name" required maxlength="80" autocomplete="name"></label><label>Your email<input name="email" type="email" required maxlength="120" autocomplete="email"></label></div><label>How many guests?<select id="request-seats" name="seats" required></select></label><label>Introduce yourself<textarea name="intro" required minlength="12" maxlength="1000" placeholder="Tell the couple a little about yourself and why you'd love to be there."></textarea></label><p id="request-total" class="request-total"></p><button class="primary-button full-width" type="submit">Send invitation request</button><p class="dialog-note">The host decides whether to accept. No payment is taken in this prototype.</p></form>
+  </dialog>
+  <div role="status" id="toast" class="toast" aria-live="polite"></div>
+</body>
+</html>
