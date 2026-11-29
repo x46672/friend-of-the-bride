@@ -1,0 +1,17 @@
+{
+  "name": "friend-of-the-bride",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0",
+    "helmet": "^8.1.0",
+    "express-rate-limit": "^8.0.0",
+    "express-session": "^1.18.1",
+    "connect-pg-simple": "^10.0.0",
+    "bcryptjs": "^3.0.2"
+  }
+}
